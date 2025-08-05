@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Milyoner Bilgi Yarışması</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      color: #2c3e50;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    h1 {
+      color: #2980b9;
+      margin-bottom: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      width: 100%;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score {
+      font-size: 24px;
+      margin: 20px 0;
+      font-weight: bold;
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #3498db;
+      color: white;
+      padding: 10px;
+      border-radius: 5px;
+    }
+@keyframes slideInFromLeft {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+    .question {
+      margin: 60px 0 20px;
+      font-size: 20px;
+	    
+    }
+
+    .options {
+      list-style-type: none;
+      padding: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .options li {
+      background: #3498db;
+      color: white;
+      padding: 15px;
+      margin: 10px 0;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background 0.3s;
+      width: 80%;
+      text-align: center;
+    }
+
+    .options li:hover {
+      background: #0b4d79;
+    }
+
+    .options li.selected {
+      background-color: #1f618d;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes slideDown {
+      0% {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    #result, #error-message {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      height: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 30%;
+      text-align: center;
+      z-index: 9999;
+      font-size: 24px;
+    }
+
+    #correct-message {
+      color: #27ae60;
+    }
+
+    #error-message {
+      color: #e74c3c;
+    }
+
+    #next-question-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 18px;
+      font-weight: normal;
+      margin: 0;
+      text-align: center;
+      margin-top: 5%;
+	  
+    }
+
+    #continue-button {
+      background-color: #3498db;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 20px;
+    }
+
+    #continue-button:hover {
+      background-color: #2980b9;
+    }
+
+    .question-number {
+      font-size: 18px;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background-color: rgba(0, 0, 0, 0.3);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    #overlay-retry-button {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 10px 20px;
+      transition: background 0.3s;
+      margin-top: 10%;
+    }
+
+    #overlay-retry-button:hover {
+      background-color: #c0392b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="start-screen">
+    <h1>MİLYONER BİLGİ YARIŞMASI</h1>
+    <div id="welcome-message">
+      Milyoner Bilgi Yarışması'na hoş geldiniz! Önünüzde İslam tarihine yolculuk yapacağınız 15 çoktan seçmeli soru bulunuyor. Hz. Muhammed (sav) ile başlayan bu bilgi serüveninde, Dört Halife Dönemi'nin adalet dolu zamanlarına, Emevîlerle genişleyen coğrafyaya ve Abbasîlerin ilim ve kültürle yoğrulan yüzyıllarına doğru ilerleyeceksiniz. Her doğru cevabınız sizi bir sonraki soruya taşıyacak ve her bir soruda kazanacağınız farklı bir ödülle bilginiz taçlanacak. Hazırsanız, bu keyifli ve öğretici yarışmaya şimdi başlıyoruz!
+    </div>
+    <button id="continue-button">Devam Et</button>
+  </div>
+
+  <div class="container hidden" id="game-screen">
+    <div class="score">Ödül: <span id="score">0</span> TL</div>
+    <div id="question-number" class="question-number">Soru: 1</div>
+    <div class="question" id="question-container">
+      <h2 id="question">Sorular yükleniyor...</h2>
+      <ul class="options" id="options"></ul>
+    </div>
+  </div>
+
+  <div id="result" class="hidden">
+</div>
+
+<div id="error-message" class="hidden">
+    <h3>Cevabınız yanlış!<br><br>Toplam Ödülünüz: <span id="total-score"></span> TL</h3>
+    <button id="overlay-retry-button">Tekrar Dene!</button>
+</div>
+
+
+  <script>
+   const questions = [
+        { question: "Hz. Muhammed'in (sav) dedesinin adı nedir?", options: ["A) Ebu Talip", "B) Abdullah", "C) Abdülmuttalib", "D) Abbas"], answer: "C", value: 1000 },
+        { question: "Hz. Muhammed (sav) dedesi vefat edince kimin yanında gitmiştir?", options: ["A) Ebu Talip", "B) Abdullah", "C) Abdülmuttalib", "D) Ebu Süfyan"], answer: "A", value: 2000 },
+        { question: "Hz. Muhammed (sav) hangi yıl doğmuştur?", options: ["A) 571", "B) 572", "C) 621", "D) 632"], answer: "A", value: 4000 },
+        { question: "Hz. Muhammed'e (sav) ilk vahiy hangi mağarada gelmiştir?", options: ["A) Sevr Mağarası", "B) Hira Mağarası", "C) Arafat Dağı", "D) Nur Dağı"], answer: "B", value: 10000 },
+        { question: "Hz. Muhammed'in (sav) ilk eşinin adı nedir?", options: ["A) Hz. Aişe", "B) Hz. Hatice", "C) Hz. Sevde", "D) Hz. Ümmü Seleme"], answer: "B", value: 20000 },
+        { question: "Hz. Muhammed (sav) Mekke’den hangi şehre hicret etmiştir?", options: ["A) Şam", "B) Kudüs", "C) Medine", "D) Taif"], answer: "C", value: 40000 },
+        { question: "Müslümanların ilk büyük savaşı olarak bilinen ve zaferle sonuçlanan savaş hangisidir?", options: ["A) Uhud Savaşı", "B) Hendek Savaşı", "C) Bedir Savaşı", "D) Mekke'nin Fethi"], answer: "C", value: 100000 },
+        { question: "Medine'yi kuşatan müşrik ordusuna karşı Müslümanların savunma amaçlı yaptığı savaş hangisidir?", options: ["A) Bedir Savaşı", "B) Uhud Savaşı", "C) Hendek Savaşı", "D) Mute Savaşı"], answer: "C", value: 200000 },
+        { question: "İslamiyet öncesi Arap Yarımadası'nda yaşanan ve 'bilgisizlik dönemi, karanlık dönem' olarak adlandırılan dönem hangisidir?", options: ["A) Asr-ı Saadet", "B) Hicret Dönemi", "C) Fetih Dönemi", "D) Cahiliye Dönemi"], answer: "D", value: 400000 },
+        { question: "Aşağıdakilerden hangisi Dört Halife Dönemi'ndeki halifelerden biri değildir?", options: ["A) Hz. Ebubekir", "B) Hz. Ömer", "C) Hz. Osman", "D) Hz. Abbas"], answer: "D", value: 1000000 },
+        { question: "Aşağıdakilerden hangisi Hz. Ömer Dönemi’nde yapılan fetihlerden biri değildir?", options: ["A) Fas", "B) Suriye", "C) Mısır", "D) Irak"], answer: "A", value: 2000000 },
+        { question: "İlk İslam donanmasının kurulması hangi halife döneminde gerçekleşmiştir?", options: ["A) Hz. Osman", "B) Hz. Ömer", "C) Hz. Ebubekir", "D) Hz. Ali"], answer: "A", value: 4000000 },
+        { question: "Emevîlerin kurucusu kimdir?", options: ["A) Ebu Süfyan", "B) Muaviye", "C) Abdülmelik", "D) Ömer bin Abdülaziz"], answer: "B", value: 10000000 },
+        { question: "Bir bilim merkezi olan Beytülhikme hangi dönemde kurulmuştur?", options: ["A) Hz. Muhammed", "B) Dört Halife", "C) Emevîler", "D) Abbasiler"], answer: "D", value: 20000000 },
+        { question: "Talas Savaşı hangi dönemde yapılmıştır?", options: ["A) Hz. Muhammed", "B) Dört Halife", "C) Emevîler", "D) Abbasiler"], answer: "D", value: 50000000 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let questionAnswered = false;
+
+    const scoreElement = document.getElementById('score');
+    const questionContainer = document.getElementById('question-container');
+    const optionsElement = document.getElementById('options');
+    const resultElement = document.getElementById('result');
+    const errorMessage = document.getElementById('error-message');
+    const totalScoreElement = document.getElementById('total-score');
+    const continueButton = document.getElementById('continue-button');
+    const overlayRetryButton = document.getElementById('overlay-retry-button');
+    const questionNumberElement = document.getElementById('question-number');
+
+    continueButton.addEventListener('click', () => {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      loadQuestion();
+    });
+
+function loadQuestion() {
+  if (currentQuestion >= questions.length) {
+    // HTML içeriğini güncelliyoruz
+    resultElement.innerHTML = `
+      <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; color: green;">
+        <h3 style="text-align: center;">Tebrikler! Tüm soruları tamamladınız.</h3>
+        <p style="text-align: center; font-size: 22px;">Toplam ödülünüz: <span id="total-score" style="font-weight: bold;">${formatScore(score)}</span> TL</p>
+      </div>
+    `;
+	const victorySound = new Audio('conq.mp3');
+victorySound.play();
+    
+    // Sonuç ekranını gösteriyoruz
+    resultElement.style.display = 'flex';
+    resultElement.style.alignItems = 'center';  // Dikey ortalamayı sağlar
+    resultElement.style.justifyContent = 'center'; // Yatay ortalamayı sağlar
+    resultElement.style.height = '50vh';  // Ekranı tamamen kaplar
+    return;
+  }
+
+  // Diğer soruları yüklemeye devam et
+
+
+      questionAnswered = false;
+      const question = questions[currentQuestion];
+      questionContainer.querySelector('#question').innerText = question.question;
+      optionsElement.innerHTML = '';
+
+      question.options.forEach(option => {
+        const li = document.createElement('li');
+        li.innerText = option;
+        li.addEventListener('click', checkAnswer);
+        optionsElement.appendChild(li);
+      });
+  // Animasyonu sıfırlama ve yeniden başlatma
+  questionContainer.classList.remove('question'); // Animasyon sınıfını kaldır
+  void questionContainer.offsetWidth;  // DOM yeniden akış (reflow) işlemi
+  questionContainer.classList.add('question'); // Animasyon sınıfını tekrar ekle
+      questionNumberElement.innerText = `Soru: ${currentQuestion + 1}`;
+    }
+
+function checkAnswer(event) {
+  if (questionAnswered) return;
+  questionAnswered = true;
+
+  const selectedOption = event.target.innerText.charAt(0);
+  const options = optionsElement.querySelectorAll('li');
+  options.forEach(option => option.classList.remove('selected'));
+  event.target.classList.add('selected');
+
+  const awardedAmount = questions[currentQuestion].value;
+
+  // Ses dosyalarını HTML'den alıyoruz
+  const correctSound = new Audio('true.mp3');
+  const incorrectSound = new Audio('false.mp3');
+    const victorySound = new Audio('conq.mp3'); // 
+
+
+  if (selectedOption === questions[currentQuestion].answer) {
+    setTimeout(() => {
+      score = awardedAmount;
+      scoreElement.innerText = formatScore(awardedAmount); // formatScore fonksiyonu kullanarak formatla
+
+      resultElement.innerHTML = "<div id='correct-message'><h3>Cevabınız doğru, tebrikler!</h3></div><div id='next-question-message'><br><center>Sıradaki soruya geçiliyor...</div>";
+      resultElement.classList.remove('hidden');
+      resultElement.style.display = 'flex';
+
+      // Doğru cevap için sesi çal
+      correctSound.play();
+
+    }, 1000);
+
+    setTimeout(() => {
+      resultElement.style.display = 'none';
+      currentQuestion++;
+      loadQuestion();
+    }, 3000);
+  } else {
+    totalScoreElement.innerHTML = formatScore(score); // Skoru formatla ve göster
+
+    setTimeout(() => {
+      errorMessage.style.display = 'flex';
+      
+      // Yanlış cevap için sesi çal
+      incorrectSound.play();
+    }, 1000);
+	
+  }
+}
+
+
+    overlayRetryButton.addEventListener('click', () => {
+      errorMessage.style.display = "none";
+      currentQuestion = 0;
+      score = 0;
+      scoreElement.innerText = score;
+      const gameScreen = document.getElementById('game-screen');
+      gameScreen.style.animation = 'none';
+      gameScreen.offsetHeight;
+      gameScreen.style.animation = 'slideDown 0.5s ease-out forwards';
+      loadQuestion();
+    });
+
+    // Skoru 1000'lik dilimlerden sonra nokta ile ayırmak için fonksiyon
+    function formatScore(score) {
+        return score.toLocaleString('tr-TR'); // Türkçe formatta, 1000'lik dilimlerden sonra nokta
+
+    }
+
+    // Skor güncelleme fonksiyonu
+    function updateScore(newScore) {
+      score = newScore;
+      scoreElement.innerText = formatScore(score); // Formatlanmış skoru göster
+    }
+  </script>
+</body>
+</html>
